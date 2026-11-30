@@ -8,7 +8,7 @@ Zoek je bijles, een goede samenvatting, een rekenmachine of andere schoolspullen
 ## Hoofdissues
 - [D) Klantvraag en ontwerp](https://github.com/Moos0811/School-s-Marktplaats/issues/4)
 - [E) Bouw en eerste tests](https://github.com/Moos0811/School-s-Marktplaats/issues/2)
-- [I) Verbetering en hertests](https://github.com/TEAM/REPO/issues/NUMMER-I)
+- [I) Verbetering en hertests](https://github.com/Moos0811/School-s-Marktplaats/issues/5)
 - [M) Uitleg en samenwerking](https://github.com/TEAM/REPO/issues/NUMMER-M)
 
 ## Zo gebruik je het
