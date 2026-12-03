@@ -1,0 +1,42 @@
+<div id="addModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+      <h3>Nieuw Aanbod Plaatsen 🏷️</h3>
+      <button onclick="closeAddModal()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
+    </div>
+
+    <form onsubmit="event.preventDefault(); submitNewListing();">
+      <div class="form-group">
+        <label>Categorie</label>
+        <select id="newItemCategory">
+          <option value="Schoolspullen">Schoolspullen</option>
+          <option value="Samenvatting">Samenvatting</option>
+          <option value="Bijles">Bijles Afspraak</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Titel</label>
+        <input type="text" id="newItemTitle" placeholder="bijv. Grafische rekenmachine TI-84" required>
+      </div>
+
+      <div class="form-group">
+        <label>Beschrijving</label>
+        <textarea id="newItemDesc" rows="3" placeholder="Informatie over de staat, het vak of afspreekplek op school..." required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Vraagprijs (€)</label>
+        <input type="number" id="newItemPrice" step="0.50" min="0" placeholder="10.00" oninput="calculateCommission(this.value)" required>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">
+          * Schoolcommissie (5%): <b id="commissionDisplay">€0.00</b> (Netto voor verkoper: <b id="nettoDisplay">€0.00</b>)
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closeAddModal()">Annuleren</button>
+        <button type="submit" class="btn" style="flex: 1;">Plaatsen</button>
+      </div>
+    </form>
+  </div>
+</div>

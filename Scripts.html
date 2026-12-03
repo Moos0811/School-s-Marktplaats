@@ -1,0 +1,295 @@
+<script>
+  let activeUser = null;
+  let currentCategoryFilter = 'Alles';
+  let activeChatTarget = null;
+  let activeChatItemId = null;
+  let chatPollInterval = null;
+  let allMarketItems = [];
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedUser = localStorage.getItem('school_marktplaats_user');
+    if (savedUser) {
+      activeUser = savedUser;
+      showDashboard();
+    }
+  });
+
+  function switchAuthTab(tab) {
+    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+    document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+    document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+    document.getElementById('authMessage').innerText = '';
+  }
+
+  function handleLogin() {
+    const user = document.getElementById('loginUser').value;
+    const pass = document.getElementById('loginPass').value;
+    document.getElementById('authMessage').innerText = 'Verifiëren...';
+
+    google.script.run.withSuccessHandler(res => {
+      if (res.success) {
+        activeUser = res.user;
+        localStorage.setItem('school_marktplaats_user', activeUser);
+        showDashboard();
+      } else {
+        document.getElementById('authMessage').innerText = res.message;
+      }
+    }).verifyLogin(user, pass);
+  }
+
+  function handleRegister() {
+    const user = document.getElementById('regUser').value;
+    const email = document.getElementById('regEmail').value;
+    const klas = document.getElementById('regKlas').value;
+    const pass = document.getElementById('regPass').value;
+
+    google.script.run.withSuccessHandler(res => {
+      if (res.success) {
+        activeUser = res.user;
+        localStorage.setItem('school_marktplaats_user', activeUser);
+        showDashboard();
+      } else {
+        document.getElementById('authMessage').innerText = res.message;
+      }
+    }).registerUser(user, pass, email, klas);
+  }
+
+  function showDashboard() {
+    document.getElementById('authSection').classList.add('hidden');
+    document.getElementById('dashboardSection').classList.remove('hidden');
+    document.getElementById('currentUserDisplay').innerText = activeUser;
+    loadMarketItems();
+  }
+
+  function loadMarketItems() {
+    google.script.run.withSuccessHandler(items => {
+      allMarketItems = items;
+      renderItems(items);
+    }).getMarketplaceItems(currentCategoryFilter);
+  }
+
+  function renderItems(items) {
+    const container = document.getElementById('itemsContainer');
+    container.innerHTML = '';
+
+    if (!items || items.length === 0) {
+      container.innerHTML = '<p style="color: var(--text-muted); grid-column: 1/-1; text-align: center; padding: 30px;">Geen artikelen gevonden.</p>';
+      return;
+    }
+
+    items.forEach(item => {
+      let tagClass = 'tag-schoolspullen';
+      if (item.categorie === 'Samenvatting') tagClass = 'tag-samenvatting';
+      if (item.categorie === 'Bijles') tagClass = 'tag-bijles';
+
+      container.innerHTML += `
+        <div class="item-card" onclick="openChat('${escapeHtml(item.verkoper)}', '${item.id}', '${escapeHtml(item.titel)}')">
+          <div>
+            <span class="card-tag ${tagClass}">${item.categorie}</span>
+            <h4 class="item-title">${escapeHtml(item.titel)}</h4>
+            <p class="item-desc">${escapeHtml(item.beschrijving)}</p>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; padding-top: 12px; border-top: 1px solid var(--border-color);">
+            <div>
+              <div class="price">€${item.prijs}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Verkoper: <b>${escapeHtml(item.verkoper)}</b></div>
+            </div>
+            <button class="btn btn-secondary" style="font-size: 0.78rem; padding: 6px 12px;" onclick="event.stopPropagation(); openChat('${escapeHtml(item.verkoper)}', '${item.id}', '${escapeHtml(item.titel)}')">💬 Chat</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function handleSearchFilter() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = allMarketItems.filter(item => 
+      item.titel.toLowerCase().includes(query) || 
+      item.beschrijving.toLowerCase().includes(query) ||
+      item.verkoper.toLowerCase().includes(query)
+    );
+    renderItems(filtered);
+  }
+
+  function filterCategory(cat, el) {
+    currentCategoryFilter = cat;
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    loadMarketItems();
+  }
+
+  function calculateCommission(val) {
+    const p = parseFloat(val) || 0;
+    const comm = (p * 0.05).toFixed(2);
+    document.getElementById('commissionDisplay').innerText = '€' + comm;
+    document.getElementById('nettoDisplay').innerText = '€' + (p - comm).toFixed(2);
+  }
+
+  function openAddModal() { document.getElementById('addModal').classList.remove('hidden'); }
+  function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
+
+  function submitNewListing() {
+    const data = {
+      categorie: document.getElementById('newItemCategory').value,
+      titel: document.getElementById('newItemTitle').value,
+      beschrijving: document.getElementById('newItemDesc').value,
+      prijs: document.getElementById('newItemPrice').value,
+      verkoper: activeUser
+    };
+
+    google.script.run.withSuccessHandler(res => {
+      if (res.success) {
+        closeAddModal();
+        loadMarketItems();
+      }
+    }).addMarketplaceItem(data);
+  }
+
+  // ================= CHAT LOGICA =================
+  function openChat(seller, itemId, itemTitle) {
+    if (seller.toLowerCase() === activeUser.toLowerCase()) {
+      alert('Dit is je eigen advertentie!');
+      return;
+    }
+    
+    closeAiModal();
+    activeChatTarget = seller;
+    activeChatItemId = itemId;
+
+    document.getElementById('chatWithTitle').innerText = `💬 Chat met ${seller}`;
+    document.getElementById('chatItemSubtitle').innerText = `Betreft: ${itemTitle}`;
+    document.getElementById('chatModal').classList.remove('hidden');
+
+    loadChatMessages();
+    if (chatPollInterval) clearInterval(chatPollInterval);
+    chatPollInterval = setInterval(loadChatMessages, 4000);
+  }
+
+  function closeChatModal() {
+    document.getElementById('chatModal').classList.add('hidden');
+    if (chatPollInterval) clearInterval(chatPollInterval);
+  }
+
+  function loadChatMessages() {
+    if (!activeChatTarget || !activeUser) return;
+    google.script.run.withSuccessHandler(renderChatMessages).getChatMessages(activeUser, activeChatTarget, activeChatItemId);
+  }
+
+  function renderChatMessages(messages) {
+    const container = document.getElementById('chatMessagesContainer');
+    container.innerHTML = '';
+
+    if (!messages || messages.length === 0) {
+      container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; margin-top: 20px;">Geen berichten. Stuur het eerste bericht!</p>';
+      return;
+    }
+
+    messages.forEach(msg => {
+      const isMine = String(msg.van).toLowerCase() === activeUser.toLowerCase();
+      const bubbleClass = isMine ? 'mine' : 'other';
+      container.innerHTML += `
+        <div class="chat-bubble ${bubbleClass}">
+          <div>${escapeHtml(msg.bericht)}</div>
+          <div class="chat-time">${escapeHtml(msg.tijdstip)}</div>
+        </div>
+      `;
+    });
+
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function submitChatMessage() {
+    const input = document.getElementById('chatInputMessage');
+    const msgText = input.value.trim();
+    if (!msgText || !activeChatTarget) return;
+
+    input.value = '';
+    
+    const container = document.getElementById('chatMessagesContainer');
+    const time = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+    container.innerHTML += `
+      <div class="chat-bubble mine">
+        <div>${escapeHtml(msgText)}</div>
+        <div class="chat-time">${time}</div>
+      </div>
+    `;
+    container.scrollTop = container.scrollHeight;
+
+    google.script.run.withSuccessHandler(() => {
+      loadChatMessages();
+    }).sendChatMessage(activeUser, activeChatTarget, activeChatItemId, msgText);
+  }
+
+  // ================= AI CHATBOT LOGICA =================
+  function openAiModal() { document.getElementById('aiModal').classList.remove('hidden'); }
+  function closeAiModal() { document.getElementById('aiModal').classList.add('hidden'); }
+
+  function quickAiQuery(promptText) {
+    document.getElementById('aiInputQuery').value = promptText;
+    submitAiQuery();
+  }
+
+  function submitAiQuery() {
+    const input = document.getElementById('aiInputQuery');
+    const query = input.value.trim();
+    if (!query) return;
+
+    input.value = '';
+    const container = document.getElementById('aiChatContainer');
+
+    // Gebruikersvraag tonen
+    container.innerHTML += `
+      <div class="chat-bubble mine">
+        <div>${escapeHtml(query)}</div>
+      </div>
+    `;
+
+    // Denkende status tonen
+    const loadingId = 'ai-loading-' + Date.now();
+    container.innerHTML += `
+      <div id="${loadingId}" class="chat-bubble other ai-bubble">
+        <i>AI is aan het zoeken in het aanbod... 🤖</i>
+      </div>
+    `;
+    container.scrollTop = container.scrollHeight;
+
+    // AI API Aanroep naar Code.gs
+    google.script.run.withSuccessHandler(res => {
+      const loader = document.getElementById(loadingId);
+      if (loader) loader.remove();
+
+      let recsHtml = '';
+      if (res.recommendations && res.recommendations.length > 0) {
+        res.recommendations.forEach(item => {
+          recsHtml += `
+            <div class="ai-rec-card" onclick="openChat('${escapeHtml(item.verkoper)}', '${item.id}', '${escapeHtml(item.titel)}')">
+              <div style="font-weight: 700; font-size: 0.88rem; color: #4c1d95;">${escapeHtml(item.titel)}</div>
+              <div style="font-size: 0.78rem; color: #6b21a8; margin-top: 2px;">€${item.prijs} • Verkoper: <b>${escapeHtml(item.verkoper)}</b></div>
+              <div style="font-size: 0.75rem; color: #7c3aed; margin-top: 4px; font-weight: 600;">💬 Klik om chat te openen →</div>
+            </div>
+          `;
+        });
+      }
+
+      const formattedMessage = escapeHtml(res.message).replace(/\n/g, '<br>');
+
+      container.innerHTML += `
+        <div class="chat-bubble other ai-bubble">
+          <div>${formattedMessage}</div>
+          ${recsHtml}
+        </div>
+      `;
+      container.scrollTop = container.scrollHeight;
+    }).queryAiAssistant(query);
+  }
+
+  function handleLogout() {
+    localStorage.removeItem('school_marktplaats_user');
+    location.reload();
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+</script>

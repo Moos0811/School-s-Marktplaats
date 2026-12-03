@@ -1,0 +1,81 @@
+{
+  "summary": "10 bestanden | 8 HTML | 0 sheet-tabs | doGet, HTML, Spreadsheet, Schrijven, Frontend-backend, Routing/template, Feedback/foutafhandeling, Validatie | volledige code staat in de projectmap in de zip",
+  "analysisNote": "Patroonherkenning uit v8. Geen beoordeling, werkingstest of beveiligingscontrole.",
+  "webappLink": "",
+  "warnings": [],
+  "project": "Naamloos project",
+  "spreadsheetLink": "",
+  "version": "9.0",
+  "scriptId": "1xYP0JhgLjf9giohiZym1JwSx_QB9Bu9ZzlLRwt3Q08nxIwrQ88P5yhco",
+  "bytes": 58353,
+  "exportedAt": "2026-12-03T13:51:59.247Z",
+  "sheet": {
+    "name": "",
+    "tabs": [],
+    "id": "199-UHuKM01w12w_V3GrtKKsnUCU-xYXpvy-R7B_UwcE"
+  },
+  "indication": "10-kans",
+  "ok": true,
+  "kpis": [
+    "doGet",
+    "HTML",
+    "Spreadsheet",
+    "Schrijven",
+    "Frontend-backend",
+    "Routing/template",
+    "Feedback/foutafhandeling",
+    "Validatie"
+  ],
+  "files": [
+    {
+      "originalName": "appsscript",
+      "exportName": "appsscript.json",
+      "type": "JSON"
+    },
+    {
+      "originalName": "AIChatModal",
+      "exportName": "AIChatModal.html",
+      "type": "HTML"
+    },
+    {
+      "originalName": "AddListing",
+      "exportName": "AddListing.html",
+      "type": "HTML"
+    },
+    {
+      "originalName": "ChatModal",
+      "exportName": "ChatModal.html",
+      "type": "HTML"
+    },
+    {
+      "originalName": "Code",
+      "exportName": "Code.gs",
+      "type": "SERVER_JS"
+    },
+    {
+      "originalName": "Index",
+      "exportName": "Index.html",
+      "type": "HTML"
+    },
+    {
+      "originalName": "Login",
+      "exportName": "Login.html",
+      "type": "HTML"
+    },
+    {
+      "originalName": "Marketplace",
+      "exportName": "Marketplace.html",
+      "type": "HTML"
+    },
+    {
+      "originalName": "Scripts",
+      "exportName": "Scripts.html",
+      "type": "HTML"
+    },
+    {
+      "originalName": "Styles",
+      "exportName": "Styles.html",
+      "type": "HTML"
+    }
+  ]
+}

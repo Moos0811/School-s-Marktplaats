@@ -1,0 +1,44 @@
+<div id="dashboardSection" class="dashboard hidden">
+  <header class="app-header">
+    <div class="logo">🎓 School Marktplaats</div>
+    <div class="user-info">
+      <span class="user-badge">👤 <span id="currentUserDisplay">Gebruiker</span></span>
+      <button class="logout-btn" onclick="handleLogout()">Uitloggen</button>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <div class="hero-banner">
+    <div class="hero-content">
+      <h2>Vind & Verkoop je Schoolspullen 📚</h2>
+      <p>Koop rekenmachines, boeken, samenvattingen of regel bijles direct met medeleerlingen.</p>
+      <div class="hero-ai-box" onclick="openAiModal()">
+        <span>🤖 Zoek je iets specifieks? <b>Vraag het de AI Assistent...</b></span>
+        <button class="btn btn-ai-hero">AI Chat Starten ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 Zoek in aanbod..." oninput="handleSearchFilter()">
+    </div>
+    <div class="filter-pills">
+      <button class="pill active" onclick="filterCategory('Alles', this)">Alles</button>
+      <button class="pill" onclick="filterCategory('Schoolspullen', this)">🎒 Schoolspullen</button>
+      <button class="pill" onclick="filterCategory('Samenvatting', this)">📝 Samenvattingen</button>
+      <button class="pill" onclick="filterCategory('Bijles', this)">👨‍🏫 Bijles</button>
+    </div>
+    <button class="btn btn-primary" onclick="openAddModal()">+ Nieuw Aanbod</button>
+  </div>
+
+  <div id="itemsContainer" class="grid">
+    <!-- Dynamisch gevuld -->
+  </div>
+
+  <!-- Floating AI Chat Button -->
+  <button class="floating-ai-btn" onclick="openAiModal()">
+    <span class="ai-icon">🤖</span>
+    <span class="ai-text">AI Assistent</span>
+  </button>
+</div>

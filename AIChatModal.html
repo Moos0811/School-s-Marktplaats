@@ -1,0 +1,32 @@
+<div id="aiModal" class="modal-overlay hidden">
+  <div class="modal ai-modal">
+    <div class="chat-header ai-header">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div class="ai-avatar">🤖</div>
+        <div>
+          <h3>AI Zoekassistent</h3>
+          <p style="font-size: 0.78rem; color: #94a3b8;">Vraag mij om te zoeken in het aanbod</p>
+        </div>
+      </div>
+      <button onclick="closeAiModal()" class="close-btn">✕</button>
+    </div>
+
+    <div id="aiChatContainer" class="chat-messages">
+      <div class="chat-bubble other ai-bubble">
+        👋 Hoi! Waar ben je naar op zoek? Type bijvoorbeeld: <i>"Ik zoek een rekenmachine voor wiskunde"</i> of <i>"Heb je samenvattingen voor geschiedenis?"</i>.
+      </div>
+    </div>
+
+    <div class="quick-prompts">
+      <button onclick="quickAiQuery('Ik zoek een grafische rekenmachine')">📟 Rekenmachine</button>
+      <button onclick="quickAiQuery('Heb je samenvattingen?')">📝 Samenvatting</button>
+      <button onclick="quickAiQuery('Ik zoek bijles wiskunde')">👨‍🏫 Bijles Wiskunde</button>
+      <button onclick="quickAiQuery('Heb je de Bosatlas of Binas?')">📖 Bosatlas / Binas</button>
+    </div>
+
+    <form onsubmit="event.preventDefault(); submitAiQuery();" class="chat-input-container">
+      <input type="text" id="aiInputQuery" placeholder="Stel je vraag aan de AI assistent..." required autocomplete="off">
+      <button type="submit" class="btn btn-ai">Vraag AI ✨</button>
+    </form>
+  </div>
+</div>
