@@ -12,7 +12,7 @@ Koop, verkoop en deel schoolspullen, samenvattingen en bijles op één centraal 
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![Google Sheets](https://img.shields.io/badge/Google%20Sheets-34A853?style=for-the-badge&logo=googlesheets&logoColor=white)
 
-[**Open de applicatie**][(https://script.google.com/a/macros/fiorettileerling.nl/s/AKfycbxIa__nGi0Jwb-g8PRIjhE-qjUx6jokVLXlEXHPXUfR3uO6JQ79z1ErKGnhKApx8kUA/exec)
+[**Open de applicatie**](https://script.google.com/a/macros/fiorettileerling.nl/s/AKfycbxIa__nGi0Jwb-g8PRIjhE-qjUx6jokVLXlEXHPXUfR3uO6JQ79z1ErKGnhKApx8kUA/exec)
 
 [Over het project](#over-het-project) •
 [Functionaliteiten](#functionaliteiten) •
@@ -23,6 +23,8 @@ Koop, verkoop en deel schoolspullen, samenvattingen en bijles op één centraal 
 </div>
 
 ---
+
+<a name="over-het-project"></a>
 
 ## 📖 Over het project
 
@@ -43,6 +45,8 @@ en kennis kunnen aanbieden aan andere leerlingen.
 
 ---
 
+<a name="functionaliteiten"></a>
+
 ## ✨ Functionaliteiten
 
 | Functie | Beschrijving |
@@ -58,6 +62,8 @@ en kennis kunnen aanbieden aan andere leerlingen.
 | 🛡️ Bestandscontrole | Controleren van PDF-bestanden in de backend |
 
 ---
+
+<a name="gebruiksaanwijzing"></a>
 
 ## 🚀 Gebruiksaanwijzing
 
@@ -82,6 +88,8 @@ Andere gebruikers kunnen het bestand downloaden via
 de downloadknop.
 
 ---
+
+<a name="technische-werking"></a>
 
 ## ⚙️ Technische werking
 
@@ -194,6 +202,8 @@ De applicatie verwerkt momenteel geen echte betalingen.
 Het verdienmodel is onderdeel van het ontwerp.
 
 ---
+
+<a name="projectdocumentatie"></a>
 
 ## 📋 Projectdocumentatie
 
