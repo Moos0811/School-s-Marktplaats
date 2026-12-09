@@ -4,7 +4,7 @@
 function doGet() {
   return HtmlService.createTemplateFromFile('Index')
     .evaluate()
-    .setTitle('School Marktplaats 🎓')
+    .setTitle('School Marktplaats')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
@@ -14,18 +14,14 @@ function doGet() {
 // ==========================================
 function onOpen() {
   const ui = SpreadsheetApp.getUi();
-  
-  ui.createMenu('🎓 School Marktplaats')
-    .addItem('🚀 Marktplaats Openen (Pop-up)', 'openMarketplaceDialog')
+  ui.createMenu('School Marktplaats')
+    .addItem('Marktplaats Openen (Pop-up)', 'openMarketplaceDialog')
     .addSeparator()
-    .addItem('⚙️ Database Inrichten / Herstellen', 'setupDatabaseSheets')
+    .addItem('Database Inrichten / Herstellen', 'setupDatabaseSheets')
     .addToUi();
-    
   try {
     openMarketplaceDialog();
-  } catch (e) {
-    // Autoriseer-check
-  }
+  } catch (e) {}
 }
 
 function openMarketplaceDialog() {
@@ -33,8 +29,7 @@ function openMarketplaceDialog() {
     .evaluate()
     .setWidth(1020)
     .setHeight(720);
-    
-  SpreadsheetApp.getUi().showModalDialog(html, 'School Marktplaats 🎓');
+  SpreadsheetApp.getUi().showModalDialog(html, 'School Marktplaats');
 }
 
 function include(filename) {
@@ -42,12 +37,11 @@ function include(filename) {
 }
 
 // ==========================================
-// 3. DATABASE SETUP (UITGEBREID AANBOD)
+// 3. DATABASE SETUP (UITGEBREID AANBOD + PDF KOLOM)
 // ==========================================
 function setupDatabaseSheets() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   
-  // Tabblad Gebruikers
   let userSheet = ss.getSheetByName('Gebruikers');
   if (!userSheet) {
     userSheet = ss.insertSheet('Gebruikers');
@@ -65,39 +59,37 @@ function setupDatabaseSheets() {
     userSheet.appendRow(['Lucas', '1234', 'lucas@school.nl', '5HAVO']);
   }
   
-  // Tabblad Aanbod
   let itemSheet = ss.getSheetByName('Aanbod');
   if (itemSheet) {
-    ss.deleteSheet(itemSheet); // Reset voor schone vuldata
+    ss.deleteSheet(itemSheet);
   }
   
   itemSheet = ss.insertSheet('Aanbod');
-  itemSheet.appendRow(['ID', 'Categorie', 'Titel', 'Beschrijving', 'Prijs', 'Commissie (5%)', 'Verkoper', 'Status']);
+  itemSheet.appendRow(['ID', 'Categorie', 'Titel', 'Beschrijving', 'Prijs', 'Commissie (5%)', 'Verkoper', 'Status', 'BestandURL']);
   
   const sampleItems = [
-    ['ITEM-101', 'Schoolspullen', 'Grafische Rekenmachine TI-84 Plus CE', 'Zo goed als nieuw, inclusief oplaadkabel en beschermhoes.', 55.00, 2.75, 'Jan', 'Actief'],
-    ['ITEM-102', 'Samenvatting', 'Samenvatting Economie Domein E & F', 'Compleet overzicht met oefenopgaven en uitwerkingen (4 HAVO).', 4.50, 0.23, 'Sven', 'Actief'],
-    ['ITEM-103', 'Bijles', 'Bijles Wiskunde B (Bovenbouw)', 'Hulp bij algebra, formules en meetkunde door 5VWO leerling.', 12.50, 0.63, 'Jan', 'Actief'],
-    ['ITEM-104', 'Schoolspullen', 'De Grote Bosatlas 56e Druk', 'Kleine gebruikssporen op de kaft, van binnen helemaal schoon.', 32.50, 1.63, 'Sophie', 'Actief'],
-    ['ITEM-105', 'Schoolspullen', 'Binas Bovenbouw Informatieboek 6e editie', 'Onmisbaar voor Biologie, Natuurkunde en Scheikunde.', 18.00, 0.90, 'Lars', 'Actief'],
-    ['ITEM-106', 'Samenvatting', 'Eindexamensamenvatting Biologie VWO', 'Alle thema\'s kort en krachtig samengevat met duidelijke illustraties.', 6.00, 0.30, 'Sophie', 'Actief'],
-    ['ITEM-107', 'Schoolspullen', 'Geodriehoek & Passer Set (Metal-box)', 'Professionele metalen passerset voor wiskunde en tekenen.', 3.50, 0.18, 'Sven', 'Actief'],
-    ['ITEM-108', 'Bijles', 'Bijles Engels Spreken & Grammatica', 'Oefen je mondeling en grammatica met een vloeiend sprekende leerling.', 10.00, 0.50, 'Lars', 'Actief'],
-    ['ITEM-109', 'Schoolspullen', 'Stabilo Boss Markerstiften (Set van 6 pastel)', 'Nog amper gebruikt, perfect voor samenvattingen maken.', 4.50, 0.23, 'Emma', 'Actief'],
-    ['ITEM-110', 'Samenvatting', 'Geschiedenis Koude Oorlog & Verlichting', 'Overzichtelijke tijdlijn + alle kenmerkende aspecten uitgewerkt.', 3.50, 0.18, 'Emma', 'Actief'],
-    ['ITEM-111', 'Bijles', 'Bijles Natuurkunde & Scheikunde 4 HAVO', 'Oefenen met formules, krachten en chemische rekenopdrachten.', 11.00, 0.55, 'Lucas', 'Actief'],
-    ['ITEM-112', 'Schoolspullen', 'Examenbundel Nederlands HAVO 2024/2025', 'Ideaal voor examentraining begrijpend lezen en argumenteren.', 14.00, 0.70, 'Lucas', 'Actief'],
-    ['ITEM-113', 'Samenvatting', 'Scheikunde Koolstofchemie & Reacties', 'Duidelijke schema\'s van moleculen, bindingsafstanden en reactievergelijkingen.', 5.00, 0.25, 'Sophie', 'Actief'],
-    ['ITEM-114', 'Schoolspullen', 'Casio FX-82NL Wetenschappelijke Rekenmachine', 'Goedgekeurde rekenmachine voor onderbouw en vmbo/havo/vwo examens.', 12.50, 0.63, 'Jan', 'Actief'],
-    ['ITEM-115', 'Bijles', 'Bijles Frans Grammatica & Werkwoordvervoegingen', 'Stappenplan voor tijden, woordenschat en luistervaardigheid.', 9.50, 0.48, 'Emma', 'Actief'],
-    ['ITEM-116', 'Samenvatting', 'Aardrijkskunde Wonen in Nederland & Klimaat', 'Inclusief kaarten, begrippenlijst en eindexamen-vragen.', 4.00, 0.20, 'Lars', 'Actief'],
-    ['ITEM-117', 'Schoolspullen', 'Eastpak Rugzak Zwart (24L)', 'Stevige rugzak met laptopvak, lichte slijtage aan onderkant.', 22.00, 1.10, 'Sven', 'Actief'],
-    ['ITEM-118', 'Schoolspullen', 'Woordenboek Duits-Nederlands Van Dale', 'Hardcover editie, vrijwel ongebruikt.', 15.00, 0.75, 'Lucas', 'Actief']
+    ['ITEM-101', 'Schoolspullen', 'Grafische Rekenmachine TI-84 Plus CE', 'Zo goed als nieuw, inclusief oplaadkabel en beschermhoes.', 55.00, 2.75, 'Jan', 'Actief', ''],
+    ['ITEM-102', 'Samenvatting', 'Samenvatting Economie Domein E & F', 'Compleet overzicht met oefenopgaven en uitwerkingen (4 HAVO).', 4.50, 0.23, 'Sven', 'Actief', ''],
+    ['ITEM-103', 'Bijles', 'Bijles Wiskunde B (Bovenbouw)', 'Hulp bij algebra, formules en meetkunde door 5VWO leerling.', 12.50, 0.63, 'Jan', 'Actief', ''],
+    ['ITEM-104', 'Schoolspullen', 'De Grote Bosatlas 56e Druk', 'Kleine gebruikssporen op de kaft, van binnen helemaal schoon.', 32.50, 1.63, 'Sophie', 'Actief', ''],
+    ['ITEM-105', 'Schoolspullen', 'Binas Bovenbouw Informatieboek 6e editie', 'Onmisbaar voor Biologie, Natuurkunde en Scheikunde.', 18.00, 0.90, 'Lars', 'Actief', ''],
+    ['ITEM-106', 'Samenvatting', 'Eindexamensamenvatting Biologie VWO', 'Alle onderwerpen kort en krachtig samengevat met duidelijke illustraties.', 6.00, 0.30, 'Sophie', 'Actief', ''],
+    ['ITEM-107', 'Schoolspullen', 'Geodriehoek & Passer Set (Metal-box)', 'Professionele metalen passerset voor wiskunde en tekenen.', 3.50, 0.18, 'Sven', 'Actief', ''],
+    ['ITEM-108', 'Bijles', 'Bijles Engels Spreken & Grammatica', 'Oefen je mondeling en grammatica met een vloeiend sprekende leerling.', 10.00, 0.50, 'Lars', 'Actief', ''],
+    ['ITEM-109', 'Schoolspullen', 'Stabilo Boss Markerstiften (Set van 6 pastel)', 'Nog amper gebruikt, perfect voor samenvattingen maken.', 4.50, 0.23, 'Emma', 'Actief', ''],
+    ['ITEM-110', 'Samenvatting', 'Geschiedenis Koude Oorlog & Verlichting', 'Overzichtelijke tijdlijn + alle kenmerkende aspecten uitgewerkt.', 3.50, 0.18, 'Emma', 'Actief', ''],
+    ['ITEM-111', 'Bijles', 'Bijles Natuurkunde & Scheikunde 4 HAVO', 'Oefenen met formules, krachten en chemische rekenopdrachten.', 11.00, 0.55, 'Lucas', 'Actief', ''],
+    ['ITEM-112', 'Schoolspullen', 'Examenbundel Nederlands HAVO 2024/2025', 'Ideaal voor examentraining begrijpend lezen en argumenteren.', 14.00, 0.70, 'Lucas', 'Actief', ''],
+    ['ITEM-113', 'Samenvatting', 'Scheikunde Koolstofchemie & Reacties', 'Duidelijke overzichten van moleculen, bindingsafstanden en reactievergelijkingen.', 5.00, 0.25, 'Sophie', 'Actief', ''],
+    ['ITEM-114', 'Schoolspullen', 'Casio FX-82NL Wetenschappelijke Rekenmachine', 'Goedgekeurde rekenmachine voor onderbouw en vmbo/havo/vwo examens.', 12.50, 0.63, 'Jan', 'Actief', ''],
+    ['ITEM-115', 'Bijles', 'Bijles Frans Grammatica & Werkwoordvervoegingen', 'Stappenplan voor tijden, woordenschat en luistervaardigheid.', 9.50, 0.48, 'Emma', 'Actief', ''],
+    ['ITEM-116', 'Samenvatting', 'Aardrijkskunde Wonen in Nederland & Klimaat', 'Inclusief kaarten, begrippenlijst en eindexamen-vragen.', 4.00, 0.20, 'Lars', 'Actief', ''],
+    ['ITEM-117', 'Schoolspullen', 'Eastpak Rugzak Zwart (24L)', 'Stevige rugzak met laptopvak, lichte slijtage aan onderkant.', 22.00, 1.10, 'Sven', 'Actief', ''],
+    ['ITEM-118', 'Schoolspullen', 'Woordenboek Duits-Nederlands Van Dale', 'Hardcover editie, vrijwel ongebruikt.', 15.00, 0.75, 'Lucas', 'Actief', '']
   ];
 
   sampleItems.forEach(row => itemSheet.appendRow(row));
 
-  // Tabblad Berichten
   let msgSheet = ss.getSheetByName('Berichten');
   if (!msgSheet) {
     msgSheet = ss.insertSheet('Berichten');
@@ -106,7 +98,7 @@ function setupDatabaseSheets() {
     msgSheet.appendRow(['10:18', 'Jan', 'Sven', 'ITEM-101', 'Hoi Sven! Ja zeker, morgen bij de kluisjes overdragen?']);
   }
   
-  SpreadsheetApp.getUi().alert('✅ Database succesvol heringericht met 18 schoolartikelen en testgebruikers!');
+  SpreadsheetApp.getUi().alert('Database succesvol heringericht met 18 schoolartikelen en PDF-ondersteuning!');
 }
 
 // ==========================================
@@ -145,7 +137,7 @@ function registerUser(username, password, email, klas) {
 }
 
 // ==========================================
-// 5. AANBOD LOGICA
+// 5. AANBOD LOGICA + PDF DRIVE UPLOAD
 // ==========================================
 function getMarketplaceItems(categoryFilter) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Aanbod');
@@ -162,7 +154,8 @@ function getMarketplaceItems(categoryFilter) {
     prijs: Number(row[4]).toFixed(2),
     commissie: Number(row[5]).toFixed(2),
     verkoper: row[6],
-    status: row[7]
+    status: row[7],
+    bestandUrl: row[8] || ''
   }));
   
   if (categoryFilter && categoryFilter !== 'Alles') {
@@ -179,6 +172,81 @@ function addMarketplaceItem(itemData) {
   const id = 'ITEM-' + Date.now().toString().slice(-5);
   const prijs = parseFloat(itemData.prijs) || 0;
   const commissie = (prijs * 0.05).toFixed(2);
+  let fileUrl = '';
+// Controle van het PDF-bestand in de backend
+if (itemData.pdfBase64 || itemData.pdfFileName) {
+
+  const fileName = String(itemData.pdfFileName || '');
+
+  if (!fileName.toLowerCase().endsWith('.pdf')) {
+    return {
+      success: false,
+      message: 'Alleen PDF-bestanden zijn toegestaan.'
+    };
+  }
+
+  let bytes;
+
+  try {
+    bytes = Utilities.base64Decode(
+      String(itemData.pdfBase64 || '').replace(/\s/g, '')
+    );
+  } catch (e) {
+    return {
+      success: false,
+      message: 'Het bestand kan niet worden gelezen.'
+    };
+  }
+
+  if (bytes.length > 5 * 1024 * 1024) {
+    return {
+      success: false,
+      message: 'Het bestand is groter dan 5 MB.'
+    };
+  }
+
+  const header = bytes.slice(0, 5)
+    .map(b => String.fromCharCode(b))
+    .join('');
+
+  if (header !== '%PDF-') {
+    return {
+      success: false,
+      message: 'Dit is geen geldig PDF-bestand.'
+    };
+  }
+}
+  if (itemData.pdfBase64 && itemData.pdfFileName) {
+    try {
+      const cleanBase64 = String(itemData.pdfBase64).replace(/\s/g, '');
+      if (!cleanBase64) {
+        return { success: false, message: 'Het gekozen PDF-bestand is leeg (0 KB).' };
+      }
+
+      const folderName = 'School Marktplaats Samenvattingen';
+      const folders = DriveApp.getFoldersByName(folderName);
+      const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
+
+      const decodedBytes = Utilities.base64Decode(cleanBase64);
+      const blob = Utilities.newBlob(decodedBytes, 'application/pdf', id + '_' + itemData.pdfFileName);
+      const file = folder.createFile(blob);
+      
+      // Deelrechten instellen (met fallback voor schoolaccounts)
+      try {
+        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      } catch (shareErr1) {
+        try {
+          file.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW);
+        } catch (shareErr2) {
+          // Schoolbeheerder beperkt automatisch delen; bestand staat wel in Drive
+        }
+      }
+
+      fileUrl = 'https://drive.google.com/uc?export=download&id=' + file.getId();
+    } catch (e) {
+      return { success: false, message: 'Fout bij uploaden van PDF: ' + e.message };
+    }
+  }
   
   sheet.appendRow([
     id,
@@ -188,7 +256,8 @@ function addMarketplaceItem(itemData) {
     prijs,
     commissie,
     itemData.verkoper,
-    'Actief'
+    'Actief',
+    fileUrl
   ]);
   
   return { success: true };
@@ -252,56 +321,50 @@ function queryAiAssistant(prompt) {
     return {
       success: true,
       foundMatches: false,
-      message: "Stel me gerust een vraag! Waar ben je naar op zoek op school?",
+      message: 'Stel me gerust een vraag! Waar ben je naar op zoek op school?',
       recommendations: items.slice(0, 3)
     };
   }
 
-  // 1. Begroetingen, bedankjes en kleine gesprekken
   const greetings = ['hoi', 'hallo', 'hey', 'heey', 'heej', 'goeiemorgen', 'goedemorgen', 'goedemiddag', 'goedenavond', 'yo', 'mogguh', 'dag'];
   const polite = ['dank', 'dankjewel', 'bedankt', 'top', 'super', 'fijn', 'thx', 'thanks', 'danke'];
 
-  // Check begroeting
   if (greetings.some(g => query === g || query.startsWith(g + ' ') || query.startsWith(g + '!'))) {
     return {
       success: true,
       foundMatches: false,
-      message: `Hoi! 👋 Gezellig dat je er bent! Ik ben jouw slimme marktplaats-assistent. Waar ben je vandaag naar op zoek? Zoek je bijvoorbeeld een rekenmachine, samenvatting, Bosatlas of bijles?`,
+      message: 'Hoi! Gezellig dat je er bent! Ik ben jouw slimme marktplaats-assistent. Waar ben je vandaag naar op zoek? Zoek je bijvoorbeeld een rekenmachine, samenvatting, Bosatlas of bijles?',
       recommendations: items.slice(0, 3)
     };
   }
 
-  // Check bedankje
   if (polite.some(p => query.includes(p))) {
     return {
       success: true,
       foundMatches: false,
-      message: `Graag gedaan! 😊 Laat het me gerust weten als je nog meer schoolspullen of samenvattingen zoekt. Succes met je lessen!`,
+      message: 'Graag gedaan! Laat het me gerust weten als je nog meer schoolspullen of samenvattingen zoekt. Succes met je lessen!',
       recommendations: []
     };
   }
 
-  // Check 'hoe gaat het'
   if (query.includes('hoe gaat het') || query.includes('alles goed')) {
     return {
       success: true,
       foundMatches: false,
-      message: `Met mij gaat het super, bedankt! 🤖 Ik sta altijd klaar om te helpen zoeken in de marktplaats. Waar kan ik jou vandaag mee helpen?`,
+      message: 'Met mij gaat het super, bedankt! Ik sta altijd klaar om te helpen zoeken in de marktplaats. Waar kan ik jou vandaag mee helpen?',
       recommendations: items.slice(0, 3)
     };
   }
 
-  // Check 'wie ben jij'
   if (query.includes('wie ben jij') || query.includes('wie ben je') || query.includes('wat kun je') || query.includes('wat doe je')) {
     return {
       success: true,
       foundMatches: false,
-      message: `Ik ben de AI Zoekassistent van de School Marktplaats! 🎓 Je kunt mij alles vragen over het aanbod op school. Type gewoon wat je zoekt (bijvoorbeeld "ik zoek bijles wiskunde" of "heb je een examenbundel?") en ik spoor de artikelen direct voor je op!`,
+      message: 'Ik ben de AI Zoekassistent van de School Marktplaats! Je kunt mij alles vragen over het aanbod op school. Type gewoon wat je zoekt (bijvoorbeeld ik zoek bijles wiskunde of heb je een examenbundel?) en ik spoor de artikelen direct voor je op!',
       recommendations: []
     };
   }
 
-  // 2. Trefwoorden filteren (zonder ruis-/stopwoorden)
   const stopWords = new Set(['ik', 'zoek', 'een', 'de', 'het', 'van', 'in', 'is', 'op', 'te', 'koop', 'heb', 'je', 'voor', 'met', 'en', 'om', 'er', 'wat', 'kan', 'zijn', 'me', 'mijn', 'zou', 'wil', 'graag', 'naar', 'kopen', 'vinden', 'iemand']);
   
   const keywords = query
@@ -313,12 +376,11 @@ function queryAiAssistant(prompt) {
     return {
       success: true,
       foundMatches: false,
-      message: `Ik snap niet helemaal wat je precies zoekt! Vertel me gerust wat meer details, zoals het vak (bijv. Wiskunde, Biologie, Economie) of het artikel dat je nodig hebt.`,
+      message: 'Ik snap niet helemaal wat je precies zoekt! Vertel me gerust wat meer details, zoals het vak (bijv. Wiskunde, Biologie, Economie) of het artikel dat je nodig hebt.',
       recommendations: items.slice(0, 3)
     };
   }
 
-  // 3. Matchen in het aanbod
   let matchedItems = items.filter(item => {
     const fullText = (item.titel + ' ' + item.beschrijving + ' ' + item.categorie + ' ' + item.verkoper).toLowerCase();
     return keywords.some(kw => fullText.includes(kw));
@@ -328,7 +390,7 @@ function queryAiAssistant(prompt) {
     return {
       success: true,
       foundMatches: false,
-      message: `Ik heb in de database gezocht, maar ik kon op dit moment helaas geen aanbod vinden voor "${rawQuery}". 🔍\n\nGeen zorgen! Bekijk hieronder een paar van de meest populaire artikelen op het bord:`,
+      message: 'Ik heb in de database gezocht, maar ik kon op dit moment helaas geen aanbod vinden voor "' + rawQuery + '".\n\nGeen zorgen! Bekijk hieronder een paar van de meest populaire artikelen op het bord:',
       recommendations: items.slice(0, 4)
     };
   }
@@ -336,7 +398,7 @@ function queryAiAssistant(prompt) {
   return {
     success: true,
     foundMatches: true,
-    message: `Top! Ik heb ${matchedItems.length} geschikt(e) artikel(en) voor je gevonden die aansluiten op je vraag! Klik gerust op een kaartje om direct de verkoper een berichtje te sturen:`,
+    message: 'Top! Ik heb ' + matchedItems.length + ' geschikt(e) artikel(en) voor je gevonden die aansluiten op je vraag! Klik gerust op een kaartje om direct de verkoper een berichtje te sturen:',
     recommendations: matchedItems
   };
 }
