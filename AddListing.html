@@ -5,14 +5,27 @@
       <button onclick="closeAddModal()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
     </div>
 
-    <form onsubmit="event.preventDefault(); submitNewListing();">
+    <form id="addListingForm" onsubmit="event.preventDefault(); submitNewListing();">
       <div class="form-group">
         <label>Categorie</label>
-        <select id="newItemCategory">
+<p style="font-size: 0.78rem; color: #64748b;
+margin-bottom: 6px;">
+Kies Samenvatting om een PDF-bestand te uploaden.
+</p>
+        <select id="newItemCategory" onchange="togglePdfUploadField()">
           <option value="Schoolspullen">Schoolspullen</option>
           <option value="Samenvatting">Samenvatting</option>
           <option value="Bijles">Bijles Afspraak</option>
         </select>
+      </div>
+
+      <!-- PDF Upload sectie (alleen zichtbaar bij Samenvatting) -->
+      <div class="form-group hidden" id="pdfUploadGroup" style="background: #f8fafc; padding: 12px; border-radius: 10px; border: 1px dashed #9333ea;">
+        <label style="color: #6b21a8;">📄 Samenvatting PDF uploaden (optioneel)</label>
+        <input type="file" id="newItemPdf" accept="application/pdf,.pdf" style="background: white; padding: 6px; font-size: 0.82rem;">
+        <p style="font-size: 0.74rem; color: var(--text-muted); margin-top: 4px;">
+          Max. 5 MB. Leerlingen kunnen dit bestand direct vanuit jouw advertentie downloaden.
+        </p>
       </div>
 
       <div class="form-group">
@@ -35,7 +48,7 @@
 
       <div style="display: flex; gap: 10px; margin-top: 20px;">
         <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closeAddModal()">Annuleren</button>
-        <button type="submit" class="btn" style="flex: 1;">Plaatsen</button>
+        <button type="submit" id="submitListingBtn" class="btn" style="flex: 1;">Plaatsen</button>
       </div>
     </form>
   </div>
